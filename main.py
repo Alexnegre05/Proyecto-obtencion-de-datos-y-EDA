@@ -1,4 +1,7 @@
 from comun.try_except import try_except_int
+
+import os
+
 from web_scraping.web_scraping import web_scraping
 
 from web_scraping.crear_dataframe_web_scraping import crear_dataframe_web_scraping
@@ -30,6 +33,7 @@ def menu_general():
     print("2 generar dataframe API")
     print("3 generar dataframe conjunto")
     print("4 calculos estadisticos de datos")
+    print("5 borrar datos de la carpeta data")
 
 
 
@@ -57,6 +61,92 @@ def menu_grafica():
     print("3 blotpox")
     print("4 dispersion")
     print("5 mapa de calor")
+
+
+
+def menu_borrar():
+
+    print("0 salir")
+    print("1 borrar datos de la API (JSON, CSV raw y CSV preparado)")
+    print("2 borrar datos de Web Scraping (CSV raw)")
+    print("3 borrar TODOS los datos")
+
+
+
+def borrar_archivos_lista(rutas):
+
+    borrados = 0 # contador para saber cuantos has borrado
+
+    for ruta in rutas: # va por cada archivo de la lista 
+
+        if (os.path.exists(ruta) == True): # esto nos asegura que no pete si no lo encuentra 
+
+            os.remove(ruta) # lo elimina por la ruta
+
+            print(f"Eliminado: {ruta}")
+
+            borrados = borrados + 1
+
+        else:
+
+            print(f"No existe (ya estaba borrado): {ruta}")
+
+    print(f"Total de archivos eliminados: {borrados}\n")
+
+
+def borrar_datos():
+
+    archivos_api = [
+        "data/raw/deezer_respuestas_originales.json",
+        "data/raw/deezer_canciones.csv",
+        "data/processed/deezer_canciones_preparado.csv",
+    ]
+
+    archivos_scraping = [
+        "data/raw/officialcharts_2005_2025.csv",
+    ] # lista de lso archivos a borrar
+
+    archivos_fusionados = [
+        "data/processed/canciones_fusionado.csv",
+        "data/processed/canciones_estandarizado.csv",
+    ]
+
+    menu_borrar()
+
+    opcion_borrar = try_except_int("escoge que quieres borrar: ")
+
+    while (opcion_borrar < 0 or opcion_borrar > 3): # while que comprueba si funciona o no
+
+        menu_borrar()
+
+        opcion_borrar = try_except_int("escoge una opcion correcta: ")
+
+    if (opcion_borrar == 0):
+
+        print("Operacion cancelada.")
+        return
+
+    confirmacion = try_except_int("¿Estas seguro? (1 = Si, 0 = No): ")
+    
+    while (confirmacion != 0 and confirmacion != 1):
+
+        confirmacion = try_except_int("Pon 1 para confirmar o 0 para cancelar: ")
+
+    if (confirmacion == 1):
+
+        if (opcion_borrar == 1): # dependiendo de la opcion se borra unos u otros
+
+            borrar_archivos_lista(archivos_api)
+
+        elif (opcion_borrar == 2):
+
+            borrar_archivos_lista(archivos_scraping)
+
+        elif (opcion_borrar == 3):
+
+            borrar_archivos_lista(archivos_api + archivos_scraping + archivos_fusionados) # borramos todo
+    else:
+        print("Operacion cancelada.")
 
 
 def web_scraping_menus(): # permite sacar el web scraping el csv y crear el dataframe
@@ -135,7 +225,7 @@ def api_menu():# permite sacar los datos de la api y limpiarlo mediante un menu 
             opcion_api = -1
 
         if (opcion_api != 0):
-            
+
             menu_api()
 
 
@@ -176,7 +266,7 @@ while(opcion != 0): # bucle que solo sale si se escribe un 0
 
     opcion = try_except_int("escoge una opcion: ")
 
-    while(opcion < 0 or opcion > 4):
+    while(opcion < 0 or opcion > 5):
 
         menu_general()
 
@@ -301,6 +391,9 @@ while(opcion != 0): # bucle que solo sale si se escribe un 0
             print(resultado)
 
         # muestra las variables con sus estadisticas pertinentes
+
+    elif(opcion == 5):
+        borrar_datos()
 
 
         
