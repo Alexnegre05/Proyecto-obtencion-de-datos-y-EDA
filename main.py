@@ -21,6 +21,8 @@ from graficos.dispersion import diagramas_dispersion
 
 from graficos.mapa_calor import mapa_calor
 
+# menus para no tener que repetir los prints
+
 def menu_general():
 
     print("0 salir")
@@ -57,7 +59,7 @@ def menu_grafica():
     print("5 mapa de calor")
 
 
-def web_scraping_menus():
+def web_scraping_menus(): # permite sacar el web scraping el csv y crear el dataframe
 
     opcion_web_scraping = -1 
 
@@ -85,7 +87,9 @@ def web_scraping_menus():
             elif(opcion_web_scraping == 2):
 
                 try:
+
                     dataframe_web_scraping = crear_dataframe_web_scraping()
+
                 except:
                     print("ya existe el dataframe")
 
@@ -97,7 +101,7 @@ def web_scraping_menus():
 
 
 
-def api_menu():
+def api_menu():# permite sacar los datos de la api y limpiarlo mediante un menu que el usuario puede escoger
 
     menu_api()
 
@@ -130,7 +134,9 @@ def api_menu():
 
             opcion_api = -1
 
-        menu_api()
+        if (opcion_api != 0):
+            
+            menu_api()
 
 
 
@@ -195,64 +201,110 @@ while(opcion != 0): # bucle que solo sale si se escribe un 0
 
         while(opcion_grafica != 0):
 
-            while(opcion_grafica < 0 or opcion_grafica > 5):
+            while(opcion_grafica < 0 or opcion_grafica > 5): # bucle que mira si la informaicon es correcta o no y si no lo es vuelve a pedir el dato
 
                 opcion_grafica = try_except_int("escoge una opcion correcta: ")
 
 
             if (opcion_grafica != 0):
 
-                df = limpiar_dataframe_final(fusionar_dataframes())
-
-                ver_no_ver_dataframe(df)
-
-                if (opcion_grafica == 1):
-
+                try_except = 0
                 
-                    print("histograma general")
+                try:
+
+                    df = limpiar_dataframe_final(fusionar_dataframes()) # esto junta si no existe los dos dataframe y los limpia
+                    try_except = 1
+
+                except:
                     
-                    generar_histograma_duracion(df)
-
-                    año_elegido = try_except_int("Introduce el año que quieres visualizar entre 2005-2025, 0 para salir: ")
+                    print("no se puede generar el dataframe final, asegurate de que exista el csv de la api y el de web scraping")
                     
-                    if (año_elegido != 0):
+                    try_except = 0
 
-                        while(año_elegido < 2005 or año_elegido > 2025):
+                    opcion_grafica = 0
 
-                            año_elegido = try_except_int("Introduce el año que quieres visualizar, 0 para salir: ")
+                if (try_except == 1):
 
+                    ver_no_ver_dataframe(df) # funcion donde el usuario puede escoger si quiere ver o no el dataframe su informacion primordias
+
+                    if (opcion_grafica == 1): # por cada grafica llamamos a una u otra funcion
+
+                    
+                        print("histograma general")
+                        
+                        generar_histograma_duracion(df)
+
+                        año_elegido = try_except_int("Introduce el año que quieres visualizar entre 2005-2025, 0 para salir: ")
+                        
                         if (año_elegido != 0):
 
-                            generar_histograma_duracion_por_año(df, año_elegido)
+                            while(año_elegido < 2005 or año_elegido > 2025):
 
+                                año_elegido = try_except_int("Introduce el año que quieres visualizar, 0 para salir: ")
+
+                            if (año_elegido != 0):
+
+                                generar_histograma_duracion_por_año(df, año_elegido)
+
+                            
                         
-                    
-                    generar_histograma_fans(df)
+                        generar_histograma_fans(df)
 
-                    opcion_grafica = 0
+                        opcion_grafica = 0
 
-                elif(opcion_grafica == 2):
+                    elif(opcion_grafica == 2):
 
-                    diagramas_barras()
+                        diagramas_barras()
 
-                elif (opcion_grafica == 3):
+                        opcion_grafica = 0
 
-                    tabla = input("escribe que grafica quieres ver el blotpox: ")
+                    elif (opcion_grafica == 3):
 
-                    generar_boxplot(df, tabla)
+                        tabla = input("escribe que grafica quieres ver el blotpox: ")
 
-                    opcion_grafica = 0
+                        generar_boxplot(df, tabla)
 
-                elif (opcion_grafica == 4):
+                        opcion_grafica = 0
 
-                    diagramas_dispersion()
+                    elif (opcion_grafica == 4):
 
-                elif (opcion == 5):
-                    mapa_calor()
+                        diagramas_dispersion()
+
+                        opcion_grafica = 0
+
+                    elif (opcion_grafica == 5):
+
+                        mapa_calor()
+
+                        opcion_grafica = 0
 
     
     elif(opcion == 4):
 
-        resultado = calcular_estadisticas_numericas(limpiar_dataframe_final(fusionar_dataframes()))
+        try_except = 0
 
-        print(resultado)
+        resultado = None # creamos aqui la variable por si peta
+        try:
+            dataframe = limpiar_dataframe_final(fusionar_dataframes())
+
+            try_except = 1
+        
+        except:
+            print("no se ha generado el dataframe final, \n para eso comprueba que hayas sacado los datos de la opcion 1 y 2")
+
+        if (try_except == 1):
+
+            resultado = calcular_estadisticas_numericas(dataframe) 
+
+            try_except = 0
+
+            print(resultado)
+
+        # muestra las variables con sus estadisticas pertinentes
+
+
+        
+
+    if (opcion != 0): # volvemos a mostrar el menu
+
+        menu_general()
