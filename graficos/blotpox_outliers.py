@@ -14,26 +14,36 @@ def generar_boxplot(df, columna):
     # Obtener la lista de columnas numéricas válidas para ayudar al usuario si falla
     columnas_numericas = df_copia.select_dtypes(include="number").columns.tolist()
 
+    # con los return salimos de la funcion
+
     # 2. Comprobar que la columna existe
+
     if columna not in df_copia.columns:
+
         print(f"Aviso: La columna '{columna}' no existe en el dataset.")
         print(f"Columnas numéricas disponibles: {columnas_numericas}")
+
         return
 
     # 3. Comprobar que la columna es numérica (y no booleana) para que no pete
-    if not pd.api.types.is_numeric_dtype(df_copia[columna]) or pd.api.types.is_bool_dtype(df_copia[columna]):
+
+    # . is_tipo_dtype es similar a un isinstance(int) 
+    if (pd.api.types.is_numeric_dtype(df_copia[columna]) == False or pd.api.types.is_bool_dtype(df_copia[columna]) == True):
+
         print(f"Aviso: La columna '{columna}' es de tipo '{df_copia[columna].dtype}' (no numérica), no se puede hacer un boxplot.")
         print(f"Prueba con una de estas columnas numéricas: {columnas_numericas}")
+
         return
 
-    # 4. Si es 'artista_fans', eliminar artistas duplicados
+    # 4. Si es 'artista_fans', eliminar artistas duplicados ya que solo queremos que aparezcan una vez
     if columna == "artista_fans":
-        df_copia = df_copia.drop_duplicates(subset=["artista"])
+        
+          df_copia = df_copia.drop_duplicates(subset=["artista"])
 
     # 5. Limpiar valores nulos
     datos = df_copia[columna].dropna()
 
-    if datos.empty:
+    if datos.empty == True: # datos. empty mira si hay datos vacios
         print(f"Aviso: La columna '{columna}' no tiene datos válidos para graficar.")
         return
 
@@ -52,8 +62,12 @@ def generar_boxplot(df, columna):
     ax.grid(axis="x", linestyle="--", alpha=0.5)
 
     # 8. Guardar imagen
-    plt.tight_layout()
+    plt.tight_layout() # esto ajusta el texto para que ocupe la pantalla
+
     ruta_salida = os.path.join(CARPETA_IMAGENES, f"boxplot_{columna}.png")
+
     plt.savefig(ruta_salida, dpi=300)
+
     plt.close()
+
     print(f"Boxplot guardado correctamente en: {ruta_salida}")
