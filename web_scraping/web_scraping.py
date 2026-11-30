@@ -1,4 +1,5 @@
 import json
+import os
 
 from bs4 import BeautifulSoup
 from curl_cffi import requests  
@@ -43,7 +44,8 @@ def escribir_fichero(fichero, canciones_lista, i):
 
 def web_scraping():
 
-  fichero_canciones = open("officialcharts_2005_2025.csv", "a", encoding="utf-8") # fichero, tiene que ser append para que no sobreescriba
+  os.makedirs("data/raw", exist_ok=True)
+  fichero_canciones = open("data/raw/officialcharts_2005_2025.csv", "a", encoding="utf-8") # fichero, tiene que ser append para que no sobreescriba
     
   for i in range(2005, 2026):
 
@@ -142,5 +144,3 @@ def web_scraping():
       
 
   fichero_canciones.close() # cerramos el fichero
-
-    
